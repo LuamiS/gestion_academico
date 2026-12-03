@@ -5,7 +5,7 @@ export const pool = mysql.createPool({
   host: 'localhost',
   user: 'root',        // Cambia si usas otro usuario
   password: 'Root',        // Pon tu contraseña de MySQL si tienes una
-  database: 'gestion_academica',
+  database: 'gestion_academico',
   waitForConnections: true,
   connectionLimit: 10
 })
