@@ -1,10 +1,12 @@
 <script setup>
 const { data: estudiantes, refresh } = await useFetch('/api/estudiantes')
-const form = ref({ id: null, codigo: '', nombre: '', carrera: 'Diseño y Programación Web' })
+const { data: carreras } = await useFetch('/api/carreras')
+
+const form = ref({ id: null, codigo: '', nombre: '', carrera: '' })
 const editando = ref(false)
 
 const guardarEstudiante = async () => {
-  if (!form.value.codigo || !form.value.nombre) return
+  if (!form.value.codigo || !form.value.nombre || !form.value.carrera) return
 
   if (editando.value) {
     await $fetch('/api/estudiantes', {
@@ -23,7 +25,12 @@ const guardarEstudiante = async () => {
 }
 
 const editarEstudiante = (est) => {
-  form.value = { ...est }
+  form.value = {
+    id: est.id,
+    codigo: est.codigo,
+    nombre: est.nombre,
+    carrera: est.carrera || ''
+  }
   editando.value = true
 }
 
@@ -34,7 +41,7 @@ const eliminarEstudiante = async (id) => {
 }
 
 const cancelarEdicion = () => {
-  form.value = { id: null, codigo: '', nombre: '', carrera: 'Diseño y Programación Web' }
+  form.value = { id: null, codigo: '', nombre: '', carrera: '' }
   editando.value = false
 }
 </script>
@@ -49,7 +56,14 @@ const cancelarEdicion = () => {
     <form @submit.prevent="guardarEstudiante" class="form-box">
       <input v-model="form.codigo" placeholder="Código (Ej. 2026003)" required />
       <input v-model="form.nombre" placeholder="Nombre completo" required />
-      <input v-model="form.carrera" placeholder="Carrera Profesional" required />
+
+      <select v-model="form.carrera" required>
+        <option disabled value="">Seleccione Carrera Profesional</option>
+        <option v-for="car in carreras" :key="car.id" :value="car.nombre">
+          {{ car.nombre }}
+        </option>
+      </select>
+
       <button type="submit" :class="editando ? 'btn-warn' : 'btn-success'">
         {{ editando ? 'Actualizar' : 'Registrar' }}
       </button>
@@ -85,7 +99,7 @@ const cancelarEdicion = () => {
 .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
 .btn-back { text-decoration: none; color: #2563eb; font-weight: bold; }
 .form-box { display: flex; gap: 10px; margin-bottom: 2rem; background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
+input, select { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
 button { padding: 8px 14px; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 500; }
 .btn-success { background: #16a34a; }
 .btn-warn { background: #d97706; }
