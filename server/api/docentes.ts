@@ -1,39 +1,33 @@
 // server/api/docentes.ts
-import { db } from '../utils/db'
-
 export default defineEventHandler(async (event) => {
   const method = event.method
 
   if (method === 'GET') {
-    return db.docentes
+    const [rows] = await pool.query('SELECT * FROM docentes ORDER BY id DESC')
+    return rows
   }
 
   if (method === 'POST') {
     const body = await readBody(event)
-    const nuevo = {
-      id: Date.now(),
-      dni: body.dni,
-      nombre: body.nombre,
-      especialidad: body.especialidad,
-      correo: body.correo
-    }
-    db.docentes.push(nuevo)
-    return nuevo
+    const [result]: any = await pool.query(
+      'INSERT INTO docentes (dni, nombre, especialidad, correo) VALUES (?, ?, ?, ?)',
+      [body.dni, body.nombre, body.especialidad, body.correo]
+    )
+    return { id: result.insertId, ...body }
   }
 
   if (method === 'PUT') {
     const body = await readBody(event)
-    const index = db.docentes.findIndex(d => d.id === body.id)
-    if (index !== -1) {
-      db.docentes[index] = { ...db.docentes[index], ...body }
-      return db.docentes[index]
-    }
+    await pool.query(
+      'UPDATE docentes SET dni = ?, nombre = ?, especialidad = ?, correo = ? WHERE id = ?',
+      [body.dni, body.nombre, body.especialidad, body.correo, body.id]
+    )
+    return body
   }
 
   if (method === 'DELETE') {
     const query = getQuery(event)
-    const id = Number(query.id)
-    db.docentes = db.docentes.filter(d => d.id !== id)
+    await pool.query('DELETE FROM docentes WHERE id = ?', [query.id])
     return { ok: true }
   }
 })
