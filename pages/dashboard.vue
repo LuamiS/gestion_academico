@@ -34,11 +34,12 @@ const estadisticas = ref([
         </div>
       </div>
     </main>
-  </div>
+  </div> 
 </template>
 
 <style scoped>
 .layout { display: flex; min-height: 100vh; }
+.content{color: #cbd5e1;}
 .sidebar { width: 240px; background: #1e293b; color: white; padding: 1.5rem; }
 .sidebar nav { display: flex; flex-direction: column; gap: 10px; margin-top: 2rem; }
 .sidebar a { color: #cbd5e1; text-decoration: none; padding: 8px 12px; border-radius: 4px; }
