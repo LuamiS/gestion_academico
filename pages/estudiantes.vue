@@ -1,17 +1,41 @@
 <script setup>
 const { data: estudiantes, refresh } = await useFetch('/api/estudiantes')
-const nuevo = ref({ codigo: '', nombre: '' })
+const form = ref({ id: null, codigo: '', nombre: '', carrera: 'Diseño y Programación Web' })
+const editando = ref(false)
 
 const guardarEstudiante = async () => {
-  if (!nuevo.value.codigo || !nuevo.value.nombre) return
+  if (!form.value.codigo || !form.value.nombre) return
 
-  await $fetch('/api/estudiantes', {
-    method: 'POST',
-    body: nuevo.value
-  })
+  if (editando.value) {
+    await $fetch('/api/estudiantes', {
+      method: 'PUT',
+      body: form.value
+    })
+  } else {
+    await $fetch('/api/estudiantes', {
+      method: 'POST',
+      body: form.value
+    })
+  }
 
-  nuevo.value = { codigo: '', nombre: '' }
+  cancelarEdicion()
   refresh()
+}
+
+const editarEstudiante = (est) => {
+  form.value = { ...est }
+  editando.value = true
+}
+
+const eliminarEstudiante = async (id) => {
+  if (!confirm('¿Seguro que deseas eliminar este estudiante?')) return
+  await $fetch(`/api/estudiantes?id=${id}`, { method: 'DELETE' })
+  refresh()
+}
+
+const cancelarEdicion = () => {
+  form.value = { id: null, codigo: '', nombre: '', carrera: 'Diseño y Programación Web' }
+  editando.value = false
 }
 </script>
 
@@ -23,9 +47,13 @@ const guardarEstudiante = async () => {
     </div>
 
     <form @submit.prevent="guardarEstudiante" class="form-box">
-      <input v-model="nuevo.codigo" placeholder="Código (Ej. 2026003)" required />
-      <input v-model="nuevo.nombre" placeholder="Nombre completo" required />
-      <button type="submit">Registrar</button>
+      <input v-model="form.codigo" placeholder="Código (Ej. 2026003)" required />
+      <input v-model="form.nombre" placeholder="Nombre completo" required />
+      <input v-model="form.carrera" placeholder="Carrera Profesional" required />
+      <button type="submit" :class="editando ? 'btn-warn' : 'btn-success'">
+        {{ editando ? 'Actualizar' : 'Registrar' }}
+      </button>
+      <button v-if="editando" type="button" @click="cancelarEdicion" class="btn-cancel">Cancelar</button>
     </form>
 
     <table>
@@ -33,12 +61,19 @@ const guardarEstudiante = async () => {
         <tr>
           <th>Código</th>
           <th>Nombre</th>
+          <th>Carrera</th>
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="est in estudiantes" :key="est.id">
           <td>{{ est.codigo }}</td>
           <td>{{ est.nombre }}</td>
+          <td>{{ est.carrera }}</td>
+          <td class="actions">
+            <button @click="editarEstudiante(est)" class="btn-edit">Editar</button>
+            <button @click="eliminarEstudiante(est.id)" class="btn-del">Eliminar</button>
+          </td>
         </tr>
       </tbody>
     </table>
@@ -46,12 +81,18 @@ const guardarEstudiante = async () => {
 </template>
 
 <style scoped>
-.container { padding: 2rem; max-width: 900px; margin: auto; }
+.container { padding: 2rem; max-width: 1000px; margin: auto; }
 .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
 .btn-back { text-decoration: none; color: #2563eb; font-weight: bold; }
-.form-box { display: flex; gap: 10px; margin-bottom: 2rem; background: white; padding: 1rem; border-radius: 8px; }
+.form-box { display: flex; gap: 10px; margin-bottom: 2rem; background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
-button { padding: 8px 16px; background: #16a34a; color: white; border: none; border-radius: 4px; cursor: pointer; }
-table { width: 100%; border-collapse: collapse; background: white; }
+button { padding: 8px 14px; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 500; }
+.btn-success { background: #16a34a; }
+.btn-warn { background: #d97706; }
+.btn-cancel { background: #64748b; }
+.btn-edit { background: #2563eb; margin-right: 6px; padding: 5px 10px; }
+.btn-del { background: #dc2626; padding: 5px 10px; }
+table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+th { background: #f8fafc; font-weight: 600; }
 </style>
