@@ -34,7 +34,7 @@ const estadisticas = ref([
         </div>
       </div>
     </main>
-  </div>
+  </div> 
 </template>
 
 <style scoped>
