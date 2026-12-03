@@ -1,11 +1,11 @@
+// server/utils/db.ts
 import mysql from 'mysql2/promise'
 
 export const pool = mysql.createPool({
-  host: '127.0.0.1',
-  user: 'root',
-  password: '',
+  host: 'localhost',
+  user: 'root',        // Cambia si usas otro usuario
+  password: 'Root',        // Pon tu contraseña de MySQL si tienes una
   database: 'gestion_academica',
   waitForConnections: true,
-  connectionLimit: 10,
-  port: 3306
+  connectionLimit: 10
 })
