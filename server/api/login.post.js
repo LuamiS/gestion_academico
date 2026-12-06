@@ -1,6 +1,6 @@
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
-  const [rows]: any = await pool.query(
+  const [rows] = await pool.query(
     'SELECT id, username, rol FROM usuarios WHERE username = ? AND password = ?',
     [body.username, body.password]
   )

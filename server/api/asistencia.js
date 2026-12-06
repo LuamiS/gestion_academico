@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 
   if (method === 'POST') {
     const body = await readBody(event)
-    const [result]: any = await pool.query(
+    const [result]= await pool.query(
       'INSERT INTO asistencias (estudiante_id, curso_id, fecha, estado) VALUES (?, ?, ?, ?)',
       [body.estudiante_id, body.curso_id, body.fecha, body.estado]
     )

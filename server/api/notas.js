@@ -16,7 +16,7 @@ export default defineEventHandler(async (event) => {
     const body = await readBody(event)
     const promedio = ((Number(body.nota1) + Number(body.nota2) + Number(body.examen_final)) / 3).toFixed(2)
 
-    const [result]: any = await pool.query(
+    const [result] = await pool.query(
       'INSERT INTO calificaciones (estudiante_id, curso_id, nota1, nota2, examen_final, promedio) VALUES (?, ?, ?, ?, ?, ?)',
       [body.estudiante_id, body.curso_id, body.nota1, body.nota2, body.examen_final, promedio]
     )

@@ -1,10 +1,10 @@
 export default defineEventHandler(async () => {
-  const [[{ totalEstudiantes }]]: any = await pool.query('SELECT COUNT(*) AS totalEstudiantes FROM estudiantes')
-  const [[{ totalDocentes }]]: any = await pool.query('SELECT COUNT(*) AS totalDocentes FROM docentes')
-  const [[{ totalCarreras }]]: any = await pool.query('SELECT COUNT(*) AS totalCarreras FROM carreras')
-  const [[{ totalCursos }]]: any = await pool.query('SELECT COUNT(*) AS totalCursos FROM cursos')
+  const [[{ totalEstudiantes }]] = await pool.query('SELECT COUNT(*) AS totalEstudiantes FROM estudiantes')
+  const [[{ totalDocentes }]]= await pool.query('SELECT COUNT(*) AS totalDocentes FROM docentes')
+  const [[{ totalCarreras }]] = await pool.query('SELECT COUNT(*) AS totalCarreras FROM carreras')
+  const [[{ totalCursos }]] = await pool.query('SELECT COUNT(*) AS totalCursos FROM cursos')
 
-  const [rendimiento]: any = await pool.query(`
+  const [rendimiento] = await pool.query(`
     SELECT 
       e.codigo,
       e.nombre AS estudiante,

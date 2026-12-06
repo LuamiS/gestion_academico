@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
 
   if (method === 'POST') {
     const body = await readBody(event)
-    const [result]: any = await pool.query(
+    const [result] = await pool.query(
       'INSERT INTO carreras (codigo, nombre, duracion) VALUES (?, ?, ?)',
       [body.codigo, body.nombre, body.duracion]
     )

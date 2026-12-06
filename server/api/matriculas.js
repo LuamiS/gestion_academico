@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   if (method === 'POST') {
     const body = await readBody(event)
     // Evitar matrícula duplicada en el mismo curso y ciclo
-    const [existe]: any = await pool.query(
+    const [existe]= await pool.query(
       'SELECT id FROM matriculas WHERE estudiante_id = ? AND curso_id = ? AND ciclo_academico = ?',
       [body.estudiante_id, body.curso_id, body.ciclo_academico]
     )
@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, statusMessage: 'El estudiante ya está matriculado en este curso y ciclo.' })
     }
 
-    const [result]: any = await pool.query(
+    const [result] = await pool.query(
       'INSERT INTO matriculas (estudiante_id, curso_id, ciclo_academico, fecha_matricula) VALUES (?, ?, ?, ?)',
       [body.estudiante_id, body.curso_id, body.ciclo_academico, body.fecha_matricula]
     )
