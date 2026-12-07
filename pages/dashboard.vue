@@ -1,10 +1,11 @@
 <script setup>
-// Datos simulados para las estadísticas iniciales
-const estadisticas = ref([
-  { titulo: 'Estudiantes Matriculados', cantidad: 450, color: '#2563eb' },
-  { titulo: 'Docentes Activos', cantidad: 32, color: '#16a34a' },
-  { titulo: 'Carreras Profesionales', cantidad: 6, color: '#9333ea' },
-  { titulo: 'Cursos en Ciclo Actual', cantidad: 48, color: '#ea580c' }
+const { data: stats } = await useFetch('/api/dashboard')
+
+const estadisticas = computed(() => [
+  { titulo: 'Estudiantes Matriculados', cantidad: stats.value?.estudiantes ?? 0, color: '#3b82f6' },
+  { titulo: 'Docentes Activos', cantidad: stats.value?.docentes ?? 0, color: '#10b981' },
+  { titulo: 'Carreras Profesionales', cantidad: stats.value?.carreras ?? 0, color: '#8b5cf6' },
+  { titulo: 'Cursos en Ciclo Actual', cantidad: stats.value?.cursos ?? 0, color: '#f97316' }
 ])
 </script>
 
