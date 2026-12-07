@@ -1,4 +1,4 @@
-// server/api/docentes.ts
+
 export default defineEventHandler(async (event) => {
   const method = event.method
 
